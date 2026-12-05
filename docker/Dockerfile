@@ -16,9 +16,11 @@ RUN \
     curl \
     git \
     make \
+    strace \
     unzip \
     upx \
     xz-utils \
   && \
   apt-get clean && \
+  rm -rf /etc/ssh/ssh_host_* \
   rm -rf /var/lib/apt/lists/*
