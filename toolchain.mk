@@ -1,7 +1,7 @@
 include functions.mk
 
 # Default toolchain URL and version
-__toolchain__/DEFAULT_VERSION := 2024.02-1
+__toolchain__/DEFAULT_VERSION := 2026.08-1
 
 # Determine the desired toolchain version to use.
 define __toolchain__/determine_latest

@@ -1,4 +1,4 @@
-zlib/DEFAULT_VERSION := 1.3.1
+zlib/DEFAULT_VERSION := 1.4
 define zlib/determine_latest
   $(eval override zlib/VERSION := $(call shell_checked,
     . ./version.sh;
