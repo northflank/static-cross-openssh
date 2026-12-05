@@ -7,6 +7,8 @@ ENV APT_INSTALL="apt-get install \
       -o dpkg::options::=--force-confold"
 
 RUN \
+  --mount=type=cache,id=var-lib-apt-lists,target=/var/lib/apt/lists \
+  --mount=type=cache,id=var-cache-apt,target=/var/cache/apt \
   apt-get update && \
   yes '' | $APT_INSTALL \
     autoconf \
