@@ -40,14 +40,12 @@ openssl/shrink_opts = \
   no-capieng \
   no-winstore \
   no-cast \
-  no-chacha \
   no-cmac \
   no-cmp \
   no-cms \
   no-comp \
   no-crypto-mdebug \
   no-ct \
-  no-des \
   no-devcryptoeng \
   no-dgram \
   no-dso \
