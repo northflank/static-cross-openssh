@@ -10,8 +10,8 @@ MAKEOVERRIDES =
 host_path       := $(PATH)
 export PATH     := $(toolchain_dir)/bin:$(PATH)
 export CPPFLAGS := -I$(staging_dir)/$(prefix)/include -Werror=implicit-function-declaration
-export CFLAGS   := $(CPPFLAGS) -fPIC -ffunction-sections -fdata-sections -fmerge-all-constants -fno-ident
-export LDFLAGS  := -L$(staging_dir)/$(prefix)/lib -Wl,-O1 -Wl,--as-needed -Wl,--gc-sections -Wl,--build-id=none
+export CFLAGS   := $(CPPFLAGS) -fPIC -ffunction-sections -fdata-sections -fmerge-constants -fno-ident
+export LDFLAGS  := -L$(staging_dir)/$(prefix)/lib -Wl,-O1 -Wl,--gc-sections -Wl,--build-id=none
 
 # Adjust paths
 dl_dir    := $(dl_dir_noarch)/$(package_name)/$($(package_name)/VERSION)
