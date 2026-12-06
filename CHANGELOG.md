@@ -12,6 +12,24 @@ changes. For example, versions `0.2.x` are not compatible with `0.1.x`.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-06
+
+Contributors:
+* Mark Kubacki <mark@hurrikane.de>
+
+### Changed
+
+* Bring default package versions up to the latest and greatest.
+* The build container now caches packages for faster re-runs.
+* Extra build flags for leaner builds.
+* *Breaking* Smaller builds remove some rarely used features, in
+  particular compression and thus no longer require `zlib`.
+
+### Fixed
+
+* Code parsing package versions from upstreams was stuck with OpenSSL
+  3.x and would never consider 4.x.
+
 ## [0.2.8] - 2026-05-24
 
 ### Added
