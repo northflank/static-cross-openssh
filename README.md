@@ -130,6 +130,11 @@ make config __all__/VERSION=latest
 make
 ```
 
+Note that not all packages are built under all conditions: for example,
+`zlib` is only needed in `SHRINK_LEVEL_NONE` builds. In other builds,
+transport compression is disabled so it is left out. It will still
+appear in the configuration file.
+
 ## Features
 
 * Builds for different architectures can coexists side by side. A

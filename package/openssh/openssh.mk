@@ -1,4 +1,4 @@
-openssh/DEFAULT_VERSION := V_9_9_P2
+openssh/DEFAULT_VERSION := V_10_6_P2
 define openssh/determine_latest
   $(eval override openssh/VERSION := $(call shell_checked,
     . ./version.sh;
@@ -15,7 +15,7 @@ ifeq "$(openssh/major_version)" ""
 endif
 
 openssh/TARBALL := https://github.com/openssh/openssh-portable/archive/refs/tags/$(openssh/VERSION).tar.gz
-openssh/DEPENDS := zlib openssl
+openssh/DEPENDS := openssl
 
 openssh/dir = $(build_dir)/openssh/openssh-portable-$(openssh/VERSION)
 openssh/bin = $(bin_dir)/openssh-$(openssh/VERSION).tgz
@@ -33,6 +33,15 @@ ifeq "$(call greater_equal,$(openssh/major_version),10)" "1"
     $(addprefix libexec/,sshd-auth)
 endif
 
+ifeq "$(call shrink_level_at_least,$(SHRINK_LEVEL_BUILD))" "1"
+  openssh/shrink_opts := \
+    --with-zlib=no \
+    --with-4in6=no \
+    --with-ipaddr-display
+else
+  openssh/DEPENDS += zlib
+endif
+
 ifeq "$(call shrink_level_at_least,$(SHRINK_LEVEL_RUNTIME))" "1"
   openssh/upx := upx --best --lzma -q
   # UPX will try to compress this file to check if it can be done (it does not
@@ -47,7 +56,8 @@ define openssh/build =
 	env PATH='$(host_path)' autoreconf -i
 	./configure LDFLAGS="-static $(LDFLAGS)" LIBS="-lpthread" \
 		--prefix="$(prefix)" --host="$(host_triplet)" --disable-strip \
-		--with-privsep-user=root --with-privsep-path=$(prefix)/var/empty
+		--with-privsep-user=root --with-privsep-path=$(prefix)/var/empty \
+		$(openssh/shrink_opts)
 	'$(MAKE)'
 endef
 

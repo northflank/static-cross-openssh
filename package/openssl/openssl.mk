@@ -1,4 +1,4 @@
-openssl/DEFAULT_VERSION := 3.5.0
+openssl/DEFAULT_VERSION := 4.1.1
 define openssl/determine_latest
   $(eval override openssl/VERSION := $(call shell_checked,
     . ./version.sh;
@@ -40,20 +40,17 @@ openssl/shrink_opts = \
   no-capieng \
   no-winstore \
   no-cast \
-  no-chacha \
   no-cmac \
   no-cmp \
   no-cms \
   no-comp \
   no-crypto-mdebug \
   no-ct \
-  no-des \
   no-devcryptoeng \
   no-dgram \
   no-dso \
   no-dtls \
   no-dynamic-engine \
-  no-ecx \
   no-egd \
   no-engine \
   no-external-tests \
