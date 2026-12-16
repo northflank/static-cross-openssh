@@ -13,7 +13,11 @@ changes. For example, versions `0.2.x` are not compatible with `0.1.x`.
 
 ## [Unreleased]
 
-There are no unreleased changes at this time.
+### Added
+
+* A GitHub Actions workflow now builds x86-64 and aarch64, and logs in to each
+  built `sshd`. It tests RSA, ECDSA, ED25519, and ML-DSA keys, and ML-KEM and
+  other key exchanges. Each run shows the results on its summary page.
 
 ## [0.2.8-nf3] - 2026-12-16
 

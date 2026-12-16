@@ -253,6 +253,23 @@ make ARCH=x86-64 PREFIX=/usr/local
 make -j$(nproc)
 ```
 
+## Login tests
+
+For each pull request, push to `master`, and version tag, the `Login tests`
+workflow builds x86-64 and aarch64. It then starts each built `sshd` and logs
+in with RSA, ECDSA, ED25519, and ML-DSA keys. The summary page of each run
+shows the results.
+
+To run the same tests on your machine, build for the architecture of your
+machine, then run this command with the path of your archive:
+
+```bash
+docker run --rm \
+  -v "$PWD/output/x86-64/bin/openssh-10.6p2.tgz:/openssh.tgz:ro" \
+  -v "$PWD/tests:/tests:ro" \
+  ubuntu:26.04 bash /tests/login-test.sh /openssh.tgz
+```
+
 ## Install under Android
 
 If you need to install sshd on Android, the defaults should be good
