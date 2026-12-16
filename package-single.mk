@@ -24,20 +24,24 @@ build_dir := $(build_dir)/$(package_name)/$($(package_name)/VERSION)
 define downloadpkg =
 	mkdir -p '$(dl_dir)'
 	cd '$(dl_dir)'
+	# The archive only gets its final name once it is complete and verified.
+	# Otherwise, after a failure, the next make run would find the file and
+	# skip the signature check.
 	if [ -n '$($1/TARBALL)' ]; then
-	  curl -fvL '$($1/TARBALL)' -o '$(dl_dir)/$(notdir $($1/TARBALL))' ||
+	  '$(SHELL)' '$(top_dir)/download.sh' '$(notdir $($1/TARBALL)).part' $($1/TARBALL) $($1/TARBALL_FALLBACKS) ||
 	    { echo "Failure occurred during $1 archive download" >&2; exit 1; }
 	fi
 	# Signature validation using GPG and the detached signature
 	if [ -n '$($1/SIGFILE)' ] && [ -n '$($1/RELEASE_SIGNING_KEY)' ]; then
-	  curl -fvL '$($1/SIGFILE)' -o '$(dl_dir)/$(notdir $($1/SIGFILE))' ||
+	  '$(SHELL)' '$(top_dir)/download.sh' '$(notdir $($1/SIGFILE))' $($1/SIGFILE) $($1/SIGFILE_FALLBACKS) ||
 	    { echo "Failure occurred during download of $1 archive's detached signature" >&2; exit 1; }
-	  curl -fvL '$($1/RELEASE_SIGNING_KEY)' -o '$(dl_dir)/$(notdir $($1/RELEASE_SIGNING_KEY))' ||
-	    { echo "Failure occurred during download of $1 release signing key file" >&2; exit 1; }
-	  gpg --import '$(notdir $($1/RELEASE_SIGNING_KEY))' ||
+	  gpg --import '$($1/RELEASE_SIGNING_KEY)' ||
 	    { echo "Failure occurred during GPG key import" >&2; exit 1; }
-	  gpg --verify '$(notdir $($1/SIGFILE))' ||
+	  gpg --verify '$(notdir $($1/SIGFILE))' '$(notdir $($1/TARBALL)).part' ||
 	    { echo "The archive failed GPG signature verification" >&2; exit 1; }
+	fi
+	if [ -n '$($1/TARBALL)' ]; then
+	  mv '$(notdir $($1/TARBALL)).part' '$(notdir $($1/TARBALL))'
 	fi
 endef
 

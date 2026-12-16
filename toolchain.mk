@@ -39,7 +39,8 @@ toolchain_file := __toolchain__-$(arch)-$(__toolchain__/VERSION).tar.$(__toolcha
 define download =
 	mkdir -p '$(dl_dir)'
 	cd '$(dl_dir)'
-	curl -L '$(toolchain_url)' -o '$(dl_dir)/$(toolchain_file)'
+	'$(SHELL)' '$(top_dir)/download.sh' '$(toolchain_file).part' '$(toolchain_url)'
+	mv '$(toolchain_file).part' '$(toolchain_file)'
 endef
 
 define prepare =
