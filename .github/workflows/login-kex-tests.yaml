@@ -1,0 +1,83 @@
+name: Login and key exchange tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The toolchain only runs on x86-64, so both architectures are built there
+  build:
+    name: Build (${{ matrix.arch }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86-64, aarch64]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends autoconf automake curl gnupg
+
+      - name: Build
+        run: |
+          make SHELL=/bin/bash config ARCH=${{ matrix.arch }} PREFIX=/opt/openssh SHRINK=SHRINK_LEVEL_BUILD
+          make SHELL=/bin/bash -Orecurse -j"$(nproc)"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: openssh-${{ matrix.arch }}
+          path: output/${{ matrix.arch }}/bin/openssh-*.tgz
+          if-no-files-found: error
+
+  # Native runners: sshd needs seccomp, which user-mode emulation does not support
+  test:
+    name: Login and key exchange tests (${{ matrix.arch }})
+    needs: build
+    # Test an architecture even when the build of the other one failed
+    if: ${{ !cancelled() }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86-64
+            runner: ubuntu-26.04
+          - arch: aarch64
+            runner: ubuntu-26.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: openssh-${{ matrix.arch }}
+          path: artifact
+
+      - name: Run login tests
+        shell: bash
+        run: |
+          mv artifact/openssh-*.tgz artifact/openssh.tgz
+          docker run --rm \
+            -v "$PWD/artifact/openssh.tgz:/openssh.tgz:ro" \
+            -v "$PWD/tests:/tests:ro" \
+            ubuntu:26.04 bash /tests/login-test.sh /openssh.tgz | tee -a "$GITHUB_STEP_SUMMARY"
