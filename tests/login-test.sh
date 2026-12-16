@@ -65,7 +65,7 @@ try_login() {
   output=""
 
   if start_sshd "$host_key"; then
-    output="$(login "$user_key" "$@")"
+    output="$(login "$user_key" "$@")" || output=""
   fi
   stop_sshd
 
