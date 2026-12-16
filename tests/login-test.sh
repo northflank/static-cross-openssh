@@ -116,7 +116,9 @@ for type in $KEY_TYPES; do
   try_login "$type" "$type" "$DEFAULT_KEX"
 done
 for kex in $OTHER_KEXES; do
-  try_login ed25519 ed25519 "$kex" -o "KexAlgorithms=$kex"
+  for type in $KEY_TYPES; do
+    try_login "$type" "$type" "$kex" -o "KexAlgorithms=$kex"
+  done
 done
 try_unknown_key
 
