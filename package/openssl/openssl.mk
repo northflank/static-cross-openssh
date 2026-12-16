@@ -1,4 +1,4 @@
-openssl/DEFAULT_VERSION := 4.0.3
+openssl/DEFAULT_VERSION := 4.0.4
 define openssl/determine_latest
   $(eval override openssl/VERSION := $(call shell_checked,
     . ./version.sh;

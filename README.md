@@ -127,6 +127,13 @@ The latest OpenSSH version comes from the OpenBSD mirror listing at
 <https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/>. The latest OpenSSL
 and zlib versions come from the release tags of their GitHub repositories.
 
+If the OpenSSH archive or its signature is not available from that mirror, the
+build tries `cloudflare.cdn.openbsd.org` and then `ftp.openbsd.org`. The build
+checks the signature against `package/openssh/RELEASE_KEY.asc`, an unmodified
+copy of <https://ftp.openbsd.org/pub/OpenBSD/OpenSSH/RELEASE_KEY.asc>. If a new
+OpenSSH release uses a new signing key, replace this file with the current
+version from that address.
+
 For the expected common case of using the latest versions of _all_ components,
 the special variable `__all__/VERSION` shall be defined to `latest`. This
 triggers the makefiles to just grab all the latest and greatest versions.
@@ -181,7 +188,8 @@ On the host, you'll need:
 * GNU make
 * GNU awk
 * GNU autotools (for autoreconf)
-* curl
+* curl 7.71.0 or later
+* GnuPG
 * unzip
 * Whatever shell is used for `/bin/sh`, it must support the `pipefail`
   option. Otherwise, see [troubleshooting](#troubleshooting) for a

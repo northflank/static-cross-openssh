@@ -8,13 +8,23 @@ endef
 $(call determine_version,openssh,$(openssh/DEFAULT_VERSION))
 $(call normalize_version,openssh)
 
-openssh/RELEASE_SIGNING_KEY := https://ftp.openbsd.org/pub/OpenBSD/OpenSSH/RELEASE_KEY.asc
+# Unmodified copy of https://ftp.openbsd.org/pub/OpenBSD/OpenSSH/RELEASE_KEY.asc
+openssh/RELEASE_SIGNING_KEY := $(top_dir)/package/openssh/RELEASE_KEY.asc
 
 # The version is validated above, so this is always a number
 openssh/major_version := $(firstword $(subst ., ,$(openssh/VERSION)))
 
-openssh/TARBALL := https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-$(openssh/VERSION).tar.gz
+# Mirrors in order of preference: Fastly, Cloudflare, then the origin server
+openssh/mirrors := \
+  https://cdn.openbsd.org \
+  https://cloudflare.cdn.openbsd.org \
+  https://ftp.openbsd.org
+openssh/urls := $(addsuffix /pub/OpenBSD/OpenSSH/portable/openssh-$(openssh/VERSION).tar.gz,$(openssh/mirrors))
+
+openssh/TARBALL := $(firstword $(openssh/urls))
+openssh/TARBALL_FALLBACKS := $(wordlist 2,$(words $(openssh/urls)),$(openssh/urls))
 openssh/SIGFILE := $(openssh/TARBALL).asc
+openssh/SIGFILE_FALLBACKS := $(addsuffix .asc,$(openssh/TARBALL_FALLBACKS))
 openssh/DEPENDS := zlib openssl
 
 openssh/dir = $(build_dir)/openssh/openssh-$(openssh/VERSION)

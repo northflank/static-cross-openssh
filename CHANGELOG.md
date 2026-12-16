@@ -15,6 +15,29 @@ changes. For example, versions `0.2.x` are not compatible with `0.1.x`.
 
 There are no unreleased changes at this time.
 
+## [0.2.8-nf3] - 2026-12-16
+
+### Changed
+
+* The OpenSSH release signing keys are now part of this repository, in
+  `package/openssh/RELEASE_KEY.asc`. Before this change, each build downloaded
+  them from `ftp.openbsd.org`, and failed when that server was not available.
+* The OpenSSH archive and its signature now have fallback mirrors. The build
+  tries `cdn.openbsd.org`, `cloudflare.cdn.openbsd.org`, and then
+  `ftp.openbsd.org`.
+* All `curl` downloads now retry twice on any error, with a connection timeout
+  of 10 seconds. This needs curl 7.71.0 or later.
+* The default OpenSSL version moved from `4.0.3` to `4.0.4`, a security patch
+  release.
+
+### Fixed
+
+* A downloaded archive now gets its final name only after the download is
+  complete and the signature is valid. Before this change, a second `make` run
+  after a failed signature check used the archive without a check.
+* The toolchain download now fails on an HTTP error. Before this change, it
+  saved the error page as the toolchain archive.
+
 ## [0.2.8-nf2] - 2026-11-09
 
 ### Changed

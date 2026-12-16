@@ -9,6 +9,9 @@ OPENSSL_VERSION_RE='[0-9]+\.[0-9]+\.[0-9]+'
 # zlib: 1.4, 1.3.1 (the four-component development tags are not releases)
 ZLIB_VERSION_RE='[0-9]+\.[0-9]+(\.[0-9]+)?'
 
+# Keep in sync with download.sh. Expanded unquoted, on purpose.
+CURL_RETRY_OPTS='--retry 2 --retry-all-errors --connect-timeout 10'
+
 list_github_tags() {
   git ls-remote --tags --refs "$1" | grep -o 'refs/tags/.*' | cut -d/ -f3-
 }
@@ -16,8 +19,10 @@ list_github_tags() {
 list_bootlin_versions_and_extensions() {
   local arch
   arch="$1"
-  curl -sL "https://toolchains.bootlin.com/downloads/releases/toolchains/$arch/tarballs/" |
-    sed -En 's/.*href="'"$arch"'--musl--stable-([^"]+)\.tar\.([^"]+)".*/\1 \2/p'
+  # A retry can print part of the listing twice, so remove duplicates
+  curl -fsSL $CURL_RETRY_OPTS "https://toolchains.bootlin.com/downloads/releases/toolchains/$arch/tarballs/" |
+    sed -En 's/.*href="'"$arch"'--musl--stable-([^"]+)\.tar\.([^"]+)".*/\1 \2/p' |
+    sort -u
 }
 
 list_bootlin_versions() {
@@ -37,7 +42,7 @@ check_bootlin_extension() {
 # Release versions on the OpenBSD mirror. Keyed on the .asc file, which is
 # uploaded last, so a release without its signature yet is never picked.
 list_openssh_versions() {
-  curl -fsSL --retry 3 https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/ |
+  curl -fsSL $CURL_RETRY_OPTS https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/ |
     sed -En 's/.*href="openssh-('"$OPENSSH_VERSION_RE"')\.tar\.gz\.asc".*/\1/p'
 }
 
