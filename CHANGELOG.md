@@ -27,6 +27,8 @@ There are no unreleased changes at this time.
   `ftp.openbsd.org`.
 * All `curl` downloads now retry twice on any error, with a connection timeout
   of 10 seconds. This needs curl 7.71.0 or later.
+* The default OpenSSL version moved from `4.0.3` to `4.0.4`, a security patch
+  release.
 
 ### Fixed
 
